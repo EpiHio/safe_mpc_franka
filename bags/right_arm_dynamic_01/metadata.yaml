@@ -1,0 +1,32 @@
+rosbag2_bagfile_information:
+  version: 5
+  storage_identifier: sqlite3
+  duration:
+    nanoseconds: 25241321601
+  starting_time:
+    nanoseconds_since_epoch: 1797416448600101280
+  message_count: 50485
+  topics_with_message_count:
+    - topic_metadata:
+        name: /franka_robot_state_broadcaster/measured_joint_states
+        type: sensor_msgs/msg/JointState
+        serialization_format: cdr
+        offered_qos_profiles: "- history: 3\n  depth: 0\n  reliability: 1\n  durability: 1\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
+      message_count: 25241
+    - topic_metadata:
+        name: /franka_robot_state_broadcaster/current_pose
+        type: geometry_msgs/msg/PoseStamped
+        serialization_format: cdr
+        offered_qos_profiles: "- history: 3\n  depth: 0\n  reliability: 1\n  durability: 1\n  deadline:\n    sec: 9223372036\n    nsec: 854775807\n  lifespan:\n    sec: 9223372036\n    nsec: 854775807\n  liveliness: 1\n  liveliness_lease_duration:\n    sec: 9223372036\n    nsec: 854775807\n  avoid_ros_namespace_conventions: false"
+      message_count: 25244
+  compression_format: ""
+  compression_mode: ""
+  relative_file_paths:
+    - right_arm_dynamic_01_0.db3
+  files:
+    - path: right_arm_dynamic_01_0.db3
+      starting_time:
+        nanoseconds_since_epoch: 1797416448600101280
+      duration:
+        nanoseconds: 25241321601
+      message_count: 50485

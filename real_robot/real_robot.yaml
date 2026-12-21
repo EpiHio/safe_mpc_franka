@@ -1,0 +1,21 @@
+/**:
+  ros__parameters:
+    # Same fixed calibration for MPC and corrections. Pose order: xyz, wxyz.
+    mpc_from_base: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    ee_from_tool: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
+    target_mpc: [-0.65, -0.5, 0.5, 0.0, -0.707, 0.0, 0.707]
+arm_ctrl_realworld:
+  ros__parameters:
+    pose_topic: /franka_robot_state_broadcaster/current_pose
+    joint_state_topic: /franka_robot_state_broadcaster/measured_joint_states
+    state_timeout: 0.2
+    base_frame: ""
+    publish_commands: false
+    max_linear: 0.05
+    max_angular: 0.2
+learner_realworld:
+  ros__parameters:
+    user_id: 0
+    trial_id: 0
+    max_corrections: 15
+    log_dir: "~/.ros/user_study_arm_realworld"

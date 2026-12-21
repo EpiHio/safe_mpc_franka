@@ -3,7 +3,7 @@
     # Same fixed calibration for MPC and corrections. Pose order: xyz, wxyz.
     mpc_from_base: [0.0, 0.0, 0.0, 0.5, 0.5, -0.5, 0.5]
     ee_from_tool: [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0]
-    target_mpc: [-0.65, -0.5, 0.5, 0.0, -0.707, 0.0, 0.707]
+    target_mpc: [0.472505, 0.361291, -0.129323, -0.509282, 0.512906, 0.488883, 0.488418]
 arm_ctrl_realworld:
   ros__parameters:
     pose_topic: /franka_robot_state_broadcaster/current_pose

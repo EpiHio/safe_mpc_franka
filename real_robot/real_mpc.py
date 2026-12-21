@@ -10,7 +10,7 @@ scripts = Path(__file__).resolve().parents[1] / 'scripts'
 if scripts.is_dir():
     sys.path.insert(0, str(scripts))
 
-from mobile_pouring_mpc import (
+from scripts.mobile_pouring_mpc import (
     HORIZON, IDENTITY_POSE, UPRIGHT, WEIGHT_COUNT, PouringReference,
     build_pouring_mpc, rotation_from_wxyz, solve_velocity,
 )

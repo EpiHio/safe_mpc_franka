@@ -6,7 +6,7 @@ from rclpy.executors import ExternalShutdownException
 from std_msgs.msg import Float64MultiArray as Array
 
 from real_mpc import RealModel, WEIGHT_COUNT, vector
-from right_arm_state_reader import RightArmStateReader
+from scripts.right_arm_state_reader import RightArmStateReader
 
 
 class ArmController(RightArmStateReader):

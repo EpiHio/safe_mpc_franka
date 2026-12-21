@@ -10,7 +10,7 @@ scripts = Path(__file__).resolve().parents[1] / 'scripts'
 if scripts.is_dir():
     sys.path.insert(0, str(scripts))
 
-from scripts.mobile_pouring_mpc import (
+from mobile_pouring_mpc import (
     HORIZON, IDENTITY_POSE, UPRIGHT, WEIGHT_COUNT, PouringReference,
     build_pouring_mpc, rotation_from_wxyz, solve_velocity,
 )
@@ -46,7 +46,7 @@ def unpack_correction(data):
 
 class RealModel:
     def __init__(self, node):
-        default_repo = Path.home() / 'safe-mpc' / 'Safe-MPC-Alignment'
+        default_repo = Path.home() / 'Safe-MPC-Alignment'
         repo = Path(node.declare_parameter('solver_repo', str(default_repo)).value).expanduser()
         if not (repo / 'Solvers/OCsolver.py').is_file():
             raise ValueError(f'Check solver_repo: {repo}')

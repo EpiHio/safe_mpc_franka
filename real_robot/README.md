@@ -2,7 +2,7 @@
 
 控制和学习分别运行，默认只输出预览。复用本包 scripts 下的
 right_arm_state_reader.py 和 mobile_pouring_mpc.py。两个节点都要使用相同的
-real_robot.yaml。solver_repo 默认指向 ~/safe-mpc/Safe-MPC-Alignment。
+real_robot.yaml。solver_repo 默认指向 ~/Safe-MPC-Alignment。
 Python 需能同时导入 ROS 2 消息、rclpy、NumPy、SciPy、CasADi、MuJoCo、
 CVXPY 和 Matplotlib。MuJoCo 是上游模型导入时的依赖，不启动仿真。
 需要支持 positive_barrier_slack 的 ocsolver_v4。
@@ -12,7 +12,7 @@ CVXPY 和 Matplotlib。MuJoCo 是上游模型导入时的依赖，不启动仿�
 在已加载 ROS 2 的终端执行
 
 ```bash
-cd ~/safe-mpc/safe_mpc_franka_ws
+cd ~/franka_ros2_ws
 colcon build --packages-select safe_mpc_franka --symlink-install
 source install/setup.bash
 ros2 run safe_mpc_franka learner_realworld --ros-args --params-file "$PWD/src/safe_mpc_franka/real_robot/real_robot.yaml"
@@ -21,7 +21,7 @@ ros2 run safe_mpc_franka learner_realworld --ros-args --params-file "$PWD/src/sa
 另一个已加载 ROS 2 的终端执行
 
 ```bash
-cd ~/safe-mpc/safe_mpc_franka_ws
+cd ~/franka_ros2_ws
 source install/setup.bash
 ros2 run safe_mpc_franka arm_ctrl_realworld --ros-args --params-file "$PWD/src/safe_mpc_franka/real_robot/real_robot.yaml"
 ```
@@ -50,9 +50,18 @@ ros2 topic info -v /human_correction 可检查发布端。相对话题名可用
 ## 坐标与输出边界
 
 T_mpc_tool = T_mpc_base T_base_ee T_ee_tool。配置中的位姿均为米和 wxyz。
-默认两个变换均为单位变换，目标沿用原实验并归一化四元数。与 dry_run 的首帧
-相对模式不同，两节点使用固定标定，避免启动时刻不同导致参考系不一致。
-要复现原实验区域，需按实际安装检查标定、工具和目标。限幅按比例缩放整个
+当前 YAML 仅用于离线验证。侧装变换后再绕竖直轴转 90°，任务系
+(x, y, z) 增量对应右臂基座系 (z, -y, x)。起点映射到 (0.22, -0.5, 0.48)。
+虚拟工具原点仍在 EE，假设示教起点为直立姿态，目标保持该姿态并使用终点位置。
+这不包含杯口偏移或独立的重力方向测量。两节点必须使用相同配置。
+
+重新示教后更新包内 pose/start_pose.yaml 和 pose/end_pose.yaml，在工作区运行
+`python3 src/safe_mpc_franka/real_robot/calibrate_task.py`，核对并复制打印的四项到
+共享参数。该脚本仅读文件。rbf_x_center 取任务 X 中点，rbf_x_half 暂用原半宽 0.15 m。
+当前示教数据和全 1 权重下，静止起点预测的 g 为正，起点求解反向，中点和终点
+冷启动达到迭代上限。请保持 publish_commands 为 false，先验证约束模型及初始权重。
+
+限幅按比例缩放整个
 六维输出，学习仍使用限幅前的 MPC 预测，实际执行轨迹可能有偏差。
 
 publish_commands 默认为 false。仅在明确填写 base_frame 且启用该参数时才改发

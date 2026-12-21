@@ -16,7 +16,7 @@ UPRIGHT = np.array([0.0, -1.0, 0.0, 1.0]) / np.sqrt(2)
 WEIGHT_COUNT = 20
 
 
-def build_pouring_mpc(*, positive_barrier_slack=False):
+def build_pouring_mpc(*, positive_barrier_slack=False, rbf_x_center=-0.15, rbf_x_half=0.15):
     from Envs.robot_arm import End_Effector_model
     from Solvers.OCsolver import ocsolver_v4
     from utils.RBF import generate_rbf_quat_z
@@ -29,7 +29,7 @@ def build_pouring_mpc(*, positive_barrier_slack=False):
     mpc.set_step_cost(arm.get_step_cost_param_sep([0.8, 0, 30, 30, 1, 0.85]))
     mpc.set_term_cost(arm.get_terminal_cost_param([80, 80]))
     features = generate_rbf_quat_z(
-        HORIZON, -0.15, 0.15, np.array([1, 0, 0]), 10, 0.1, 1.2, 10,
+        HORIZON, rbf_x_center, rbf_x_half, np.array([1, 0, 0]), 10, 0.1, 1.2, 10,
         bias=-0.8, epsilon_z=9, epsilon_q=1.8, z_factor=0.05, mode="cumulative",
     )
     mpc.set_g(features, gamma=1.5)

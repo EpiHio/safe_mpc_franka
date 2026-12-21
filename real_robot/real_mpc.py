@@ -57,7 +57,12 @@ class RealModel:
         self.ref = PouringReference(np.array(IDENTITY_POSE), np.zeros(3), True, base, tool)
         self.target = pose_param(node, 'target_mpc', np.r_[[-0.65, -0.5, 0.5], UPRIGHT].tolist())
         self.weights = np.ones(WEIGHT_COUNT)
-        self.mpc = build_pouring_mpc(positive_barrier_slack=True)
+        center = node.declare_parameter('rbf_x_center', -0.15).value
+        half = node.declare_parameter('rbf_x_half', 0.15).value
+        if not np.isfinite([center, half]).all() or half <= 0:
+            raise ValueError('Expected finite RBF center and positive finite half-width')
+        self.mpc = build_pouring_mpc(positive_barrier_slack=True,
+                                     rbf_x_center=center, rbf_x_half=half)
 
     def solve(self, pose):
         state = self.ref.state(pose)

@@ -1,11 +1,35 @@
 """Offline integration tests with actual MPC, Cutter and MVE. No ROS graph."""
 import unittest
+from pathlib import Path
+import yaml
+from calibrate_task import POSE_DIR, PAPER_START, read_pose, task_parameters
+from real_mpc import RealModel
 from types import SimpleNamespace
 import numpy as np
 from real_mpc import LearningModel, UPRIGHT, rotation_from_wxyz, unpack_correction
 
 
 class OfflineTest(unittest.TestCase):
+    def test_task_frame(self):
+        config = yaml.safe_load(Path(__file__).with_name('real_robot.yaml').read_text())
+        params = config['/**']['ros__parameters']
+        start = read_pose(POSE_DIR / 'start_pose.yaml')
+        end = read_pose(POSE_DIR / 'end_pose.yaml')
+        for key, value in task_parameters(start, end).items():
+            np.testing.assert_allclose(params[key], value, atol=1e-10)
+        node = SimpleNamespace(declare_parameter=lambda k, d: SimpleNamespace(value=params.get(k, d)))
+        model = RealModel(node)
+        state = model.ref.state(start)
+        np.testing.assert_allclose(state[:3], PAPER_START, atol=1e-10)
+        np.testing.assert_allclose(abs(state[3:] @ UPRIGHT), 1., atol=1e-10)
+        np.testing.assert_allclose(model.ref.state(end)[:3], model.target[:3], atol=1e-10)
+        np.testing.assert_allclose(model.target[3:], UPRIGHT)
+        np.testing.assert_allclose(model.ref.base_rotation.as_matrix(),
+                                   [[0, 0, 1], [0, -1, 0], [1, 0, 0]], atol=1e-10)
+        twist = model.velocity_base(start, np.array([0., 0., .01, .1, 0., 0.]))
+        np.testing.assert_allclose(twist, [.01, 0., 0., 0., 0., .1], atol=1e-10)
+        np.testing.assert_allclose(model.direction(start, twist)[2:4, 0], [.1, .1])
+
     def test_correction(self):
         node = SimpleNamespace(declare_parameter=lambda name, default: SimpleNamespace(value=default))
         model = LearningModel(node)

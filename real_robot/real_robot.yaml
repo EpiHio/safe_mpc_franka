@@ -6,7 +6,7 @@
     ee_from_tool: [0.0, 0.0, 0.0, -0.022443467568, -0.00204429613, 0.001579166479, -0.999744776355]
     target_mpc: [-0.204458779395, -0.515349626541, 0.513903807402, 0.0, -0.707106781187, 0.0, 0.707106781187]
     rbf_x_center: 0.007770610303
-    rbf_x_half: 0.15
+    rbf_x_half: 0.10
 arm_ctrl_realworld:
   ros__parameters:
     pose_topic: /franka_robot_state_broadcaster/current_pose

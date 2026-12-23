@@ -9,8 +9,16 @@
     rbf_x_half: 0.10
 arm_ctrl_realworld:
   ros__parameters:
-    pose_topic: /franka_robot_state_broadcaster/current_pose
-    joint_state_topic: /franka_robot_state_broadcaster/measured_joint_states
+    pose_topic: /right_fr3/franka_robot_state_broadcaster/current_pose
+    joint_state_topic: /right_fr3/franka_robot_state_broadcaster/measured_joint_states
+    joint_names:
+      - right_fr3_joint1
+      - right_fr3_joint2
+      - right_fr3_joint3
+      - right_fr3_joint4
+      - right_fr3_joint5
+      - right_fr3_joint6
+      - right_fr3_joint7
     state_timeout: 0.2
     base_frame: ""
     publish_commands: false

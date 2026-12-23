@@ -92,9 +92,4 @@ ls -l src/safe_mpc_franka/pose/right_start.yaml
 readlink -f "$(ros2 pkg prefix --share safe_mpc_franka)/pose/right_start.yaml"
 ```
 
-- 默认使用项目中的 `pose/right_start.yaml`，请配套保留 `pose/start_pose.yaml`。
-- 后续仍用 `--repeatable`，查看 `Using saved right-arm joints` 和结束时的 `Maximum joint error`。固定的是目标构型，每次路径仍会重新规划。
-- 若出现 `Outside repeatability tolerance`，记录误差并检查标定、工具与跟踪情况。不要连续重试或直接放宽阈值。验收失败不会改写已有参考文件。
-- 原示教点的首次回位未通过姿态验收。随后实验者确认以实测快照 `right_joints_1798014524402451435.yaml` 为新起点，已同步保存七关节参考、末端位姿和 MPC 标定。下次预览应显示 `Using saved right-arm joints`。若看到 `First return`，先检查参考文件路径。新起点的真机重复性仍需实测。完整验收条件见 [README](../real_robot/README.md#重复回到同一起点)。
-
 实验结束后先确认动作已结束、机械臂静止，再按实验室流程退出控制和关机。若要切换到 MPC，先核对控制器切换流程，避免两个控制器同时接管右臂。

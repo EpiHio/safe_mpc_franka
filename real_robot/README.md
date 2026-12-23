@@ -74,7 +74,7 @@ MoveIt 仅配置 `/right_fr3/right_fr3_arm_controller/follow_joint_trajectory`�
 通信失败、进程异常或未收到执行回执时须立即按现场安全流程处理。
 完成后报告实测 EE 误差，超过 5 mm 或 0.02 rad 报错且不自动重试。
 
-离线测试可运行 `python3 src/safe_mpc_franka/real_robot/test_return_to_start.py`。
+离线测试可运行 `python3 src/safe_mpc_franka/tests/test_return_to_start.py`。
 
 ## 本机验证限制
 

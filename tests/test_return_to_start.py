@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 from tempfile import TemporaryDirectory
+import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -11,6 +12,9 @@ from moveit_msgs.msg import RobotTrajectory
 import numpy as np
 from sensor_msgs.msg import JointState
 from trajectory_msgs.msg import JointTrajectoryPoint
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PACKAGE_ROOT / 'real_robot'))
 
 import return_to_start as rt
 from return_states import ARM, FINGERS, NAMES, RIGHT, merge, positions
@@ -24,7 +28,7 @@ class ReturnTest(unittest.TestCase):
         self.state.measured_joint_state.position = [0.] * 7
         self.state.f_t_ee.pose.position.z = .12
         self.state.f_t_ee.pose.orientation.w = 1.
-        self.start = rt.read_start(Path(__file__).resolve().parents[1] / 'pose/start_pose.yaml')
+        self.start = rt.read_start(PACKAGE_ROOT / 'pose/start_pose.yaml')
         self.plan = rt.make_request(self.start, self.state, 'right_fr3').motion_plan_request
         self.samples = {}
         for side in ARM:

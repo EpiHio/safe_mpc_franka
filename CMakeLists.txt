@@ -17,9 +17,11 @@ foreach(node arm_ctrl_realworld learner_realworld return_to_start)
     DESTINATION lib/${PROJECT_NAME}
     RENAME ${node})
 endforeach()
+install(PROGRAMS real_robot/return_states.py DESTINATION lib/${PROJECT_NAME})
 install(FILES real_robot/real_mpc.py DESTINATION lib/${PROJECT_NAME})
 install(FILES real_robot/real_robot.yaml DESTINATION share/${PROJECT_NAME}/real_robot)
 
-install(FILES pose/start_pose.yaml DESTINATION share/${PROJECT_NAME}/pose)
+install(FILES pose/start_pose.yaml pose/right_start.yaml DESTINATION share/${PROJECT_NAME}/pose)
 
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 ament_package()

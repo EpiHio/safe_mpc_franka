@@ -7,6 +7,21 @@
   <license>TODO</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>franka_description</exec_depend>
+  <exec_depend>franka_hardware</exec_depend>
+  <exec_depend>franka_gripper</exec_depend>
+  <exec_depend>franka_robot_state_broadcaster</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>moveit_ros_move_group</exec_depend>
+  <exec_depend>mr1000_description</exec_depend>
+  <exec_depend>mr1000_franka_fr3_moveit_config</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <test_depend>trajectory_msgs</test_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>franka_msgs</exec_depend>
   <exec_depend>moveit_msgs</exec_depend>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch only RViz for the running single-arm FR3 move_group.
+# Launch only RViz for the running FR3 move_group.
 set -eu
 unset GTK_PATH GIO_MODULE_DIR GDK_PIXBUF_MODULE_FILE GDK_PIXBUF_MODULEDIR LOCPATH
 export QT_QPA_PLATFORMTHEME=qt5ct
@@ -22,7 +22,9 @@ for name in ('robot_description', 'robot_description_semantic'):
     if root.tag != 'robot':
         sys.exit(f'Invalid /move_group parameter: {name}')
     params[name] = result
-if root.find("./group[@name='fr3_arm']") is None:
+if root.find("./group[@name='right_fr3_arm']") is not None:
+    share = Path(subprocess.check_output(["ros2", "pkg", "prefix", "--share", "mr1000_franka_fr3_moveit_config"], text=True).strip())
+elif root.find("./group[@name='fr3_arm']") is None:
     sys.exit('Expected the single-arm fr3_arm group in /move_group')
 params['robot_description_kinematics'] = yaml.safe_load(
     (share / 'config/kinematics.yaml').read_text())
@@ -30,6 +32,7 @@ with tempfile.TemporaryDirectory(prefix='fr3-rviz-') as folder:
     config = Path(folder) / 'preview.rviz'
     config.write_text((share / 'rviz/moveit.rviz').read_text()
                       .replace('Planning Group: fr3_manipulator', 'Planning Group: fr3_arm')
+                      .replace("Planning Group: dual_arm", "Planning Group: right_fr3_arm")
                       .replace('Loop Animation: false', 'Loop Animation: true'))
     model = Path(folder) / 'model.yaml'
     model.write_text(yaml.safe_dump({'/**': {'ros__parameters': params}}, width=1000000))

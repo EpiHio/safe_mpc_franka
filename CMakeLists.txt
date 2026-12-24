@@ -12,7 +12,7 @@ endforeach()
 install(FILES scripts/mobile_pouring_mpc.py scripts/right_arm_state_reader.py
   DESTINATION lib/${PROJECT_NAME})
 
-foreach(node arm_ctrl_realworld learner_realworld return_to_start)
+foreach(node arm_ctrl_realworld learner_realworld keyboard_feedback return_to_start)
   install(PROGRAMS real_robot/${node}.py
     DESTINATION lib/${PROJECT_NAME}
     RENAME ${node})

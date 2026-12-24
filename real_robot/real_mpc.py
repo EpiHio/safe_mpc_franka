@@ -44,6 +44,20 @@ def unpack_correction(data):
     return np.r_[transform[:3, 3], q], values[16:]
 
 
+def task_reference(node):
+    base = pose_param(node, 'mpc_from_base', IDENTITY_POSE)
+    tool = pose_param(node, 'ee_from_tool', IDENTITY_POSE)
+    return PouringReference(np.array(IDENTITY_POSE), np.zeros(3), True, base, tool)
+
+
+def ee_twist_in_base(ref, pose, velocity):
+    # v_tool = v_ee + omega x (p_tool - p_ee)
+    twist = ref.velocity_in_base(velocity)
+    offset = rotation_from_wxyz(pose[3:]).apply(ref.tool_translation)
+    twist[:3] -= np.cross(twist[3:], offset)
+    return vector(twist, 6)
+
+
 class RealModel:
     def __init__(self, node):
         default_repo = Path.home() / 'Safe-MPC-Alignment'
@@ -51,10 +65,7 @@ class RealModel:
         if not (repo / 'Solvers/OCsolver.py').is_file():
             raise ValueError(f'Check solver_repo: {repo}')
         sys.path.insert(0, str(repo.resolve()))
-        base = pose_param(node, 'mpc_from_base', IDENTITY_POSE)
-        tool = pose_param(node, 'ee_from_tool', IDENTITY_POSE)
-        # Fixed transforms ensure independently started nodes share one MPC frame.
-        self.ref = PouringReference(np.array(IDENTITY_POSE), np.zeros(3), True, base, tool)
+        self.ref = task_reference(node)
         self.target = pose_param(node, 'target_mpc', np.r_[[-0.65, -0.5, 0.5], UPRIGHT].tolist())
         self.weights = np.ones(WEIGHT_COUNT)
         center = node.declare_parameter('rbf_x_center', 0.007770610303).value
@@ -70,11 +81,7 @@ class RealModel:
         return state, velocity
 
     def velocity_base(self, pose, velocity):
-        # v_tool = v_ee + omega x (p_tool - p_ee)
-        twist = self.ref.velocity_in_base(velocity)
-        offset = rotation_from_wxyz(pose[3:]).apply(self.ref.tool_translation)
-        twist[:3] -= np.cross(twist[3:], offset)
-        return vector(twist, 6)
+        return ee_twist_in_base(self.ref, pose, velocity)
 
     def direction(self, pose, correction):
         offset = rotation_from_wxyz(pose[3:]).apply(self.ref.tool_translation)

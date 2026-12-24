@@ -7,9 +7,11 @@
     target_mpc: [-0.203117749393, -0.514803379774, 0.513714070916, 0.0, -0.707106781187, 0.0, 0.707106781187]
     rbf_x_center: 0.008441125304
     rbf_x_half: 0.10
+    pose_topic: /right_fr3/franka_robot_state_broadcaster/current_pose
+    state_timeout: 0.2
+    base_frame: ""
 arm_ctrl_realworld:
   ros__parameters:
-    pose_topic: /right_fr3/franka_robot_state_broadcaster/current_pose
     joint_state_topic: /right_fr3/franka_robot_state_broadcaster/measured_joint_states
     joint_names:
       - right_fr3_joint1
@@ -19,8 +21,6 @@ arm_ctrl_realworld:
       - right_fr3_joint5
       - right_fr3_joint6
       - right_fr3_joint7
-    state_timeout: 0.2
-    base_frame: ""
     publish_commands: false
     max_linear: 0.05
     max_angular: 0.2

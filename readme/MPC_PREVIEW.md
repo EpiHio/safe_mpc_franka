@@ -31,10 +31,10 @@ ros2 topic echo /right_fr3/franka_robot_state_broadcaster/measured_joint_states 
 
 ## 3．准备 MPC 环境
 
-终端 C 和 D 都先执行第 1 步的环境命令，再分别执行下面的命令。当前可用环境在临时目录，重启或清理后可能消失。若已有可用的持久环境，请用其激活脚本替换第一行。激活或导入失败时先恢复依赖。
+终端 C 和 D 都先执行第 1 步的环境命令，再分别执行下面的命令。本机虚拟环境位于工作区根目录的 .venv-mpc。激活或导入失败时先恢复依赖。
 
 ```bash
-source /tmp/mpc_repair.1rarnXQV/env/bin/activate
+source "$HOME/franka_ros2_ws/.venv-mpc/bin/activate"
 export PYTHONPATH="$HOME/Safe-MPC-Alignment:$PYTHONPATH"
 python3 -c 'import rclpy, casadi, Envs.robot_arm, Solvers.MVEsolver; print(casadi.__version__)'
 grep -E 'pose_topic|joint_state_topic|publish_commands' "$HOME/franka_ros2_ws/src/safe_mpc_franka/real_robot/real_robot.yaml"
@@ -77,6 +77,33 @@ ros2 topic hz /velocity_preview
 
 theta 约 10 Hz，控制定时器为 50 Hz，实际速度输出还受位姿更新和求解耗时影响。记录两项实测频率和异常日志。
 
-## 7．结束
+## 7．可选的单次键盘纠正测试
 
-依次在 D、C 按 Ctrl+C 退出预览和学习节点。确认无运动任务后按实验室流程关闭已开的 RViz、MoveIt、驱动和设备。关闭终端不能代替急停。预览阶段不发纠正，学习日志可能尚未生成。速度执行接口、失联停机和纠正采集仍需独立验证，不要将本次预览结果直接用于驱动真机。
+只在预览模式下测试，保持右臂静止。先确认第 6 步的 publish_commands 为 False、/velocity_command 无发布者，记录初始 theta 和速度。单独启动本次测试的 Learner，避免将测试按键混入正式实验。若已有 Learner，使用现有实例或先停止它再启动，避免重复发布。
+
+终端 E 运行
+
+```bash
+cd ~/franka_ros2_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+source .venv-mpc/bin/activate
+export PYTHONPATH="$HOME/Safe-MPC-Alignment:$PYTHONPATH"
+ros2 run safe_mpc_franka keyboard_feedback --ros-args --params-file "$HOME/franka_ros2_ws/src/safe_mpc_franka/real_robot/real_robot.yaml"
+```
+
+终端 B 用 `ros2 topic info /human_correction -v` 确认有 keyboard_feedback 发布和 learner_realworld 订阅。回到 E 轻按一次 W，不用回车。W/S 代表 MPC 坐标系正负 Z，A/D 代表绕 MPC X 轴正负旋转。按键表达纠正方向，不直接控制机械臂。不要长按。
+
+看到 Sent W 后，等 C 显示 Updated theta (1/15)，再到 B 运行
+
+```bash
+ros2 topic echo /theta --once
+ros2 topic echo /velocity_preview --once
+ros2 topic info /velocity_command
+```
+
+检查权重和速度相对基线的变化，以及 C 启动时打印的 JSONL 文件是否多出一条记录。若显示 Correction rejected，保留错误日志，不要连续按键。按 Q 只退出键盘节点。测试结束后重启 Learner 和预览节点恢复初值，正式试验另设 trial_id。
+
+## 8．结束
+
+依次在 D、C 按 Ctrl+C 退出预览和学习节点。确认无运动任务后按实验室流程关闭已开的 RViz、MoveIt、驱动和设备。关闭终端不能代替急停。未测试键盘时若没有纠正，学习日志可能尚未生成。速度执行接口和失联停机仍需独立验证，不要将本次预览结果直接用于驱动真机。
